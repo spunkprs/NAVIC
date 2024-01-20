@@ -10,7 +10,8 @@
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
-      <module name="pt" target="1.8" />
+      <module name="learningSpark" target="1.5" />
+      <module name="pt" target="1.5" />
     </bytecodeTargetLevel>
   </component>
 </project>
