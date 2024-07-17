@@ -2,7 +2,7 @@ package graph.numberofconnectedcomponents;
 
 /*
 Time complexity of this Algorithm is O(E) i.e number of edges, because this makes use of find && union approach
-&& Space complexity is O(V) i.e number of vertices in the graph
+&& Space complexity is 2 * O(V) i.e number of vertices in the graph
 Out of all the solutions submitted for this problem, this one does best both in the context of time && space complexity
 * */
 public class NumberOfConnectedComponentsUsingUnionAndFindApproach {
