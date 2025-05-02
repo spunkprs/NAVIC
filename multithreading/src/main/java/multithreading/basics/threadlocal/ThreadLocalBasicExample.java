@@ -20,7 +20,6 @@ package multithreading.basics.threadlocal;
 public class ThreadLocalBasicExample {
 
     public static void main(String ar[]) {
-
         ThreadLocal<String> threadLocal = new ThreadLocal<>();
 
         Thread threadOne = new Thread(() -> {
@@ -46,6 +45,5 @@ public class ThreadLocalBasicExample {
 
         threadOne.start();
         threadTwo.start();
-
     }
 }
