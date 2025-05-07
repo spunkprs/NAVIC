@@ -1,7 +1,6 @@
 package multithreading.basics.synchronizedcollection;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 
@@ -25,14 +24,22 @@ import java.util.List;
 
 public class SynchronizedListSimulationOne {
 
-
     public static void main(String ar[]) {
+        SynchronizedListSimulationOne unit = new SynchronizedListSimulationOne();
+        try {
+            for (int i = 1; i < 10000; i++) {
+                unit.triggerSimulation();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void triggerSimulation() {
         List<String> words = new ArrayList<>();
         words.add("10");
         words.add("20");
         words.add("30");
-
-        words = Collections.synchronizedList(words);
 
         SynchronizedListInconsistent synchronizedList = new SynchronizedListInconsistent(words);
 
@@ -47,7 +54,6 @@ public class SynchronizedListSimulationOne {
         });
 
         //Starting both the threads
-
         threadOne.start();
         threadTwo.start();
     }
