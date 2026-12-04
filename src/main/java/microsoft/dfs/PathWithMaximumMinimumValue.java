@@ -6,6 +6,8 @@ import java.util.Set;
 
 public class PathWithMaximumMinimumValue {
 
+
+
     private int globalSumCollected = 0;
     private int globalSmallestSum = 0;
 

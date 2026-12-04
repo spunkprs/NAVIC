@@ -1,2 +1,6 @@
-package microsoft.arrays;public class LongestRepeatingSubString {
+package microsoft.arrays;
+
+public class LongestRepeatingSubString {
+
+
 }
