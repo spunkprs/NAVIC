@@ -4,6 +4,133 @@ import java.util.*;
 
 public class CherryPickUp {
 
+    public int cherryPickupOne(int grid[][]) {
+
+        if (grid[0][0] == -1 || grid[grid.length - 1][grid[0].length - 1] == -1) {
+            return 0;
+        }
+
+        //Phase 1 --> moving from 0, 0 to n-1, n-1
+        int intermittentGrid[][] = new int[grid.length - 1][grid[0].length - 1];
+        int numOneTemp = 0;
+        int numOneMax = 0;
+        for (int i = 0; i < grid.length; i++) {
+            for (int j = 0; j < grid[0].length; j++) {
+                if (i == 0 && j == 0) {
+                    intermittentGrid[i][j] = grid[i][j];
+                } else {
+                    if (grid[i][j] != -1) {
+
+                        if (j - 1 >= 0) {
+                            numOneTemp = intermittentGrid[i][j - 1] + grid[i][j] > numOneTemp ?  intermittentGrid[i][j - 1] + grid[i][j] : numOneTemp;
+                        }
+
+                        if (i - 1 >= 0) {
+                            numOneTemp = intermittentGrid[i-1][j] + grid[i][j] > numOneTemp ?  intermittentGrid[i-1][j] + grid[i][j] : numOneTemp;
+                        }
+                        intermittentGrid[i][j] = numOneTemp;
+                        numOneMax = numOneTemp > numOneMax ? numOneTemp : numOneMax;
+                        numOneTemp = 0;
+                    }
+                }
+            }
+        }
+
+        if (numOneMax > 0) {
+            //Phase 2 --> Collecting selecting cherries && reduce the count from the main grid
+            Node startNode = new Node(grid.length - 1, grid[0].length - 1);
+            Queue<Node> queue = new LinkedList<>();
+
+            queue.add(startNode);
+            while (!queue.isEmpty()) {
+                Node peekedNode = queue.peek();
+                if (grid[peekedNode.xCoordinate][peekedNode.yCoordinate] == 1) {
+                    grid[peekedNode.xCoordinate][peekedNode.yCoordinate] = 0;
+                }
+                for (Node predecessor : fetchPredecessors(peekedNode, intermittentGrid)) {
+                    queue.add(predecessor);
+                }
+                queue.poll();
+            }
+        }
+
+        //Phase 3 --> Moving from target(n-1, n-1) to source(0, 0) to receive any pending cherries
+        int numTwoTemp = 0;
+        int numTwoMax = 0;
+        intermittentGrid = new int[grid.length - 1][grid[0].length - 1];
+        for (int i = grid.length - 1; i >= 0; i--) {
+            for (int j = grid[0].length - 1; j >= 0; j--) {
+                if (i == grid.length - 1 && j == grid[0].length - 1) {
+                    intermittentGrid[i][j] = grid[i][j];
+                } else {
+                    if (grid[i][j] != -1) {
+                        if (j + 1 < grid[0].length) {
+                            numTwoTemp = intermittentGrid[i][j + 1] + grid[i][j] > numTwoTemp ?  intermittentGrid[i][j + 1] + grid[i][j] : numTwoTemp;
+                        }
+
+                        if (i + 1 < grid.length) {
+                            numTwoTemp = intermittentGrid[i+1][j] + grid[i][j] > numTwoTemp ?  intermittentGrid[i+1][j] + grid[i][j] : numTwoTemp;
+                        }
+                        intermittentGrid[i][j] = numTwoTemp;
+                        numTwoMax = numTwoTemp > numTwoMax ? numTwoTemp : numTwoMax;
+                        numTwoTemp = 0;
+                    }
+                }
+            }
+        }
+        return numOneMax + numTwoMax;
+    }
+
+    private List<Node> fetchPredecessors(Node peekedNode, int[][] intermittentGrid) {
+        List<Node> predecessors = new ArrayList<>();
+        Node nodeOne = null;
+        Node nodeTwo = null;
+        if (peekedNode.xCoordinate - 1 >= 0 && intermittentGrid[peekedNode.xCoordinate - 1][peekedNode.yCoordinate] > 0) {
+            nodeOne = new Node(peekedNode.xCoordinate - 1, peekedNode.yCoordinate);
+        }
+
+        if (peekedNode.yCoordinate - 1 >= 0 && intermittentGrid[peekedNode.xCoordinate][peekedNode.yCoordinate - 1] > 0) {
+            nodeTwo = new Node(peekedNode.xCoordinate, peekedNode.yCoordinate - 1);
+        }
+
+        if (nodeOne == null && nodeTwo != null) {
+            predecessors.add(nodeTwo);
+        } else if (nodeOne != null && nodeTwo == null) {
+            predecessors.add(nodeOne);
+        } else if (nodeOne != null && nodeTwo != null) {
+            if (intermittentGrid[nodeOne.xCoordinate][nodeOne.yCoordinate] >= intermittentGrid[nodeTwo.xCoordinate][nodeTwo.yCoordinate]) {
+                predecessors.add(nodeOne);
+            } else {
+                predecessors.add(nodeTwo);
+            }
+        }
+        return predecessors;
+    }
+
+    static class Node {
+        private int xCoordinate;
+        private int yCoordinate;
+        private int value;
+
+        public Node(int xCoordinate, int yCoordinate) {
+            this.xCoordinate = xCoordinate;
+            this.yCoordinate = yCoordinate;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (o == null || getClass() != o.getClass()) return false;
+            Node node = (Node) o;
+            return xCoordinate == node.xCoordinate && yCoordinate == node.yCoordinate;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(xCoordinate, yCoordinate);
+        }
+    }
+
     public int cherryPickup(int[][] grid) {
         Map<Pair, Data> map = new HashMap<Pair, Data>();
         Pair destination = new Pair(grid.length - 1, grid.length - 1);

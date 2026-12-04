@@ -21,11 +21,11 @@ public class PartitionArrayForMaximumSum {
 
     public static void main(String ar[]) {
         PartitionArrayForMaximumSum unit = new PartitionArrayForMaximumSum();
-        //int arr[] = {1,15,7,9,2,5,10};
-        //int k = 3;
+        int arr[] = {1,15,7,9,2,5,10};
+        int k = 3;
 
-        int arr[] = {1,4,1,5,7,3,6,1,9,9,3};
-        int k = 4;
+        //int arr[] = {1,4,1,5,7,3,6,1,9,9,3};
+        //int k = 4;
         System.out.println("Maximum Sum post partition is " + unit.maxSumAfterPartitioning(arr, k));
     }
 
@@ -37,7 +37,8 @@ public class PartitionArrayForMaximumSum {
         } else {
             Map<Pair, Integer> mapOne = new HashMap<>();
             Map<Pair, Integer> mapTwo = new HashMap<>();
-            return processToComputeMaxSum(arr, k, mapOne, mapTwo, new Pair(-1, -1));
+            //return processToComputeMaxSum(arr, k, mapOne, mapTwo, new Pair(-1, -1));
+            return processToComputeMaxSumOne(arr, k, mapOne, mapTwo, -1, -1);
         }
     }
 
@@ -71,6 +72,66 @@ public class PartitionArrayForMaximumSum {
                 }
                 mapTwo.put(parent, result);
                 return result;
+    }
+
+    private int processToComputeMaxSumOne(int[] arr, int k, Map<Pair, Integer> mapOne, Map<Pair, Integer> mapTwo, int startIndex, int endIndex) {
+        int result = 0;
+
+        if (startIndex > endIndex) {
+            return 0;
+        }
+        if (startIndex == -1) {
+            for (int i = 0; i < k; i++) {
+                Pair p = new Pair(0, i);
+                if (!mapTwo.containsKey(p)) {
+                    if (p.leftIndex == p.rightIndex) {
+                        mapOne.put(p, arr[p.leftIndex]);
+                    }
+                    int sumReceived = processToComputeMaxSumOne(arr, k, mapOne, mapTwo, i + 1, Math.min(arr.length - 1, k));
+                    int intermittentResult = 0;
+                    if (p.leftIndex == p.rightIndex) {
+                        intermittentResult += sumReceived + mapOne.get(p);
+                        mapTwo.put(p, intermittentResult);
+                        result = Math.max(result, intermittentResult);
+                    } else {
+                        int biggestValue = mapOne.get(new Pair(0, i - 1)) > arr[i] ? mapOne.get(new Pair(0, i - 1)) : arr[i];
+                        intermittentResult += sumReceived + (i + 1) * biggestValue;
+                        mapTwo.put(p, intermittentResult);
+                        result = Math.max(result, intermittentResult);
+                    }
+                }
+            }
+        } else {
+            if (startIndex == endIndex) {
+                mapOne.put(new Pair(startIndex, endIndex), arr[startIndex]);
+                mapTwo.put(new Pair(startIndex, endIndex), arr[startIndex]);
+                return arr[startIndex] + processToComputeMaxSumOne(arr, k, mapOne, mapTwo, startIndex + 1, Math.min(arr.length - 1, startIndex + k));
+            } else {
+                if (mapTwo.containsKey(new Pair(startIndex, endIndex))) {
+                    result = mapTwo.get(new Pair(startIndex, endIndex));
+                } else {
+                    for (int i = startIndex; i <= endIndex; i++) {
+                        Pair p = new Pair(startIndex, i);
+                        if (!mapTwo.containsKey(p)) {
+                            int sumReceived = processToComputeMaxSumOne(arr, k, mapOne, mapTwo, i + 1, Math.min(arr.length - 1, i + k));
+                            int biggestValue = mapOne.get(new Pair(startIndex, i - 1)) > arr[i] ? mapOne.get(new Pair(startIndex, i -1)) : arr[i];
+                            mapOne.put(p, biggestValue);
+                            mapTwo.put(p, sumReceived);
+                            result = Math.max(result, sumReceived);
+                        } else {
+                            int sumReceived = mapTwo.get(p);
+                            result = Math.max(result, sumReceived);
+                        }
+                    }
+                    int biggestValue = mapOne.get(new Pair(startIndex, endIndex - 1));
+                    biggestValue = Math.max(biggestValue, arr[endIndex]);
+                    result += (endIndex - startIndex + 1) * biggestValue;
+                    mapTwo.put(new Pair(startIndex, endIndex), result);
+                    mapOne.put(new Pair(startIndex, endIndex), biggestValue);
+                }
+            }
+        }
+        return result;
     }
 
     private void populateMapOne(Map<Pair, Integer> mapOne, Pair p, int[] arr) {

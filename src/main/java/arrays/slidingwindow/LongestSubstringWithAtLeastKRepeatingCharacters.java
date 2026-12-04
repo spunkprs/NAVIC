@@ -29,10 +29,10 @@ public class LongestSubstringWithAtLeastKRepeatingCharacters {
     public static void main(String ar[]) {
         LongestSubstringWithAtLeastKRepeatingCharacters unit = new LongestSubstringWithAtLeastKRepeatingCharacters();
         //String input = "pqrrqtpabbbaa";
-        String input = "zzzzzzzzzzaaaaaaaaabbbbbbbbhbhbhbhbhbhbhicbcbcibcbccccccccccbbbbbbbbaaaaaaaaafffaahhhhhiaahiiiiiiiiifeeeeeeeeee";
-        //String input = "aaaaaaaaabbbcccccddddd";
-        int k = 10;
-        //int k = 3;
+        //String input = "zzzzzzzzzzaaaaaaaaabbbbbbbbhbhbhbhbhbhbhicbcbcibcbccccccccccbbbbbbbbaaaaaaaaafffaahhhhhiaahiiiiiiiiifeeeeeeeeee";
+        String input = "aacbbbdc";
+        //int k = 10;
+        int k = 2;
         System.out.print("Length of longest repeating substring for i/p " + input + " is : " + unit.longestSubstring(input, k));
     }
 
@@ -82,15 +82,17 @@ public class LongestSubstringWithAtLeastKRepeatingCharacters {
                     }
                     rightIndex++;
                 } else {
-                    while (arr[leftIndex] == arr[leftIndex + 1]) {
+                    int sizeOfSet = set.size();
+                    while (set.size() == sizeOfSet) {
+                        charFrequencyMap[arr[leftIndex] - 'a'] = charFrequencyMap[arr[leftIndex] - 'a'] - 1;
+                        if (charFrequencyMap[arr[leftIndex] - 'a'] == allowedFrequency) {
+                            count--;
+                        }
+                        if (charFrequencyMap[arr[leftIndex] - 'a'] == 0) {
+                            set.remove(arr[leftIndex]);
+                        }
                         leftIndex++;
                     }
-                    set.remove(arr[leftIndex]);
-                    if (charFrequencyMap[arr[leftIndex] - 'a'] >= allowedFrequency) {
-                        count--;
-                    }
-                    charFrequencyMap[arr[leftIndex] - 'a'] = 0;
-                    leftIndex++;
                 }
             }
         }
